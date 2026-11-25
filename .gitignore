@@ -57,3 +57,6 @@ assets/logo-readme.svg
 
 # Local Codespace SSH key material (never commit)
 .codespaces/
+
+
+venv_clean/

@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Gitcontainer | Workspace Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<style>
+body{margin:0}
+a{color:#1B3FB0}a:hover{color:#12296F}
+</style>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#151b2b;--muted:#687386;--line:#e5e9f1;--blue:#315bea;--blue-soft:#edf2ff;--sidebar:#101827}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+.app-shell{min-height:100vh;display:grid;grid-template-columns:258px minmax(0,1fr)}
+.sidebar{position:sticky;top:0;height:100vh;background:var(--sidebar);color:#e9eef8;padding:24px 16px;display:flex;flex-direction:column;gap:28px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:#315bea;display:grid;place-items:center;color:white;font-weight:800;font-size:20px}
+.brand-name{font-size:18px;font-weight:750;letter-spacing:-.3px}
+.brand-sub{font-size:11px;color:#9eabc0;margin-top:2px}
+.nav-label{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#78869d;padding:0 12px;margin-bottom:8px}
+.nav-list{display:flex;flex-direction:column;gap:5px}
+.nav-item{width:100%;border:0;background:transparent;color:#aeb9cb;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;text-align:left;font:500 13px Inter,system-ui;cursor:pointer;transition:.15s}
+.nav-item:hover{background:#1c2940;color:#fff}
+.nav-item.active{background:#253d78;color:#fff;box-shadow:inset 3px 0 #7293ff}
+.nav-icon{width:20px;text-align:center;font-size:17px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #283449;padding:16px 8px 0;color:#8d9bb1;font-size:11px;line-height:1.6}
+.main{min-width:0;padding:28px clamp(18px,3vw,42px) 52px}
+.main-inner{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mobile-brand{display:none;font-size:18px;font-weight:750}
+.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 0 2px}
+.page-heading h1{font-size:25px;letter-spacing:-.7px;margin:0}
+.page-heading p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.page{display:none;flex-direction:column;gap:22px;animation:fade .18s ease}
+.page.active{display:flex}
+@keyframes fade{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+.page > section,.page > footer{width:100%}
+.page > section{margin:0!important}
+.page > section h2{letter-spacing:-.25px}
+.mock-badge{font-size:11px;font-weight:700;background:#fff2df;color:#92500b;border:1px solid #f5dfc2;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.mobile-menu{display:none;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;font-size:13px}
+@media(max-width:900px){.app-shell{grid-template-columns:220px minmax(0,1fr)}.sidebar{padding:20px 12px}.main{padding:22px 18px}}
+@media(max-width:700px){.app-shell{display:block}.sidebar{position:fixed;z-index:20;left:0;top:0;width:270px;transform:translateX(-105%);transition:transform .2s;box-shadow:12px 0 35px #0b122455}.sidebar.open{transform:translateX(0)}.mobile-brand{display:block}.mobile-menu{display:block}.main{padding:16px 14px 36px}.topbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 0 12px}.page-heading h1{font-size:22px}}
+
+/* Gitcontainer: use Streamlit's native navigation */
+.app-shell {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.sidebar {
+    display: none !important;
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell"><aside class="sidebar" id="sidebar"><div class="brand"><div class="brand-mark">G</div><div><div class="brand-name">Gitcontainer</div><div class="brand-sub">Autonomous deployment</div></div></div><div class="nav-label">Workspace</div><nav aria-label="Dashboard pages" class="nav-list"><button aria-current="page" class="nav-item active" data-page="overview" type="button"><span aria-hidden="true" class="nav-icon">⌂</span><span>Overview</span></button><button aria-current="false" class="nav-item" data-page="repository" type="button"><span aria-hidden="true" class="nav-icon">▤</span><span>Repository analysis</span></button><button aria-current="false" class="nav-item" data-page="pipeline" type="button"><span aria-hidden="true" class="nav-icon">⇢</span><span>Pipeline</span></button><button aria-current="false" class="nav-item" data-page="verification" type="button"><span aria-hidden="true" class="nav-icon">✓</span><span>Verification</span></button><button aria-current="false" class="nav-item" data-page="docker" type="button"><span aria-hidden="true" class="nav-icon">▣</span><span>Docker &amp; repair</span></button><button aria-current="false" class="nav-item" data-page="benchmarks" type="button"><span aria-hidden="true" class="nav-icon">▥</span><span>Benchmarks</span></button><button aria-current="false" class="nav-item" data-page="security" type="button"><span aria-hidden="true" class="nav-icon">◈</span><span>Sandbox &amp; security</span></button></nav><div class="sidebar-bottom">Gitcontainer · Dashboard mockup\nSample repository data</div></aside><main class="main"><div class="main-inner"><div class="topbar"><button aria-label="Open navigation" class="mobile-menu" id="menu-toggle" type="button">☰ Menu</button><div class="mobile-brand">Gitcontainer</div><div class="mock-badge">Gitcontainer Workspace</div></div><header style="display:none">
+<div style="display:flex;align-items:center;gap:12px">
+<div style="width:40px;height:40px;border-radius:11px;background:#2F5BEA;display:flex;align-items:center;justify-content:center">
+<svg aria-hidden="true" fill="none" height="22" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="22"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"></path><path d="M3 8l9 5 9-5"></path><path d="M12 13v8"></path></svg>
+</div>
+<div>
+<div style="font-weight:700;font-size:20px;line-height:1.2">Gitcontainer</div>
+<div style="font-size:13px;color:#566070">GitHub repository to a built, running and verified container</div>
+</div>
+</div>
+<div style="font-size:12px;font-weight:600;background:#FDEEDD;color:#8A3B00;padding:6px 12px;border-radius:999px">Mockup with sample data</div>
+</header><section class="page active" data-page-panel="overview" id="page-overview">
+
+  <div class="page-heading">
+    <div>
+      <h1>Overview</h1>
+      <p>Your repository analysis workspace and deployment activity.</p>
+    </div>
+  </div>
+
+  <section style="background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:13px;color:#566070;font-weight:600">WELCOME TO GITCONTAINER</div>
+
+    <h2 style="margin:0;font-size:24px;line-height:1.35">
+      From GitHub repository to a running container.
+    </h2>
+
+    <p style="margin:0;font-size:15px;color:#566070;line-height:1.7">
+      Gitcontainer analyzes unfamiliar codebases, identifies application
+      requirements, generates Docker configurations, and aims to automate
+      building, execution, and repair.
+    </p>
+  </section>
+
+  <section style="background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:19px">Analysis workspace</h2>
+
+    <p style="margin:0;font-size:14px;color:#566070;line-height:1.6">
+      Start by analyzing a GitHub repository. Your detected technology
+      stack and deployment requirements will be available in Repository Analysis.
+    </p>
+
+    <div style="background:#F1F3F7;border-radius:10px;padding:16px;font-size:13px;color:#566070">
+      Repository analysis is available from the left navigation.
+      This overview will display real run statistics and recent activity
+      when connected to the saved pipeline results.
+    </div>
+  </section>
+
+  <section style="display:flex;flex-wrap:wrap;gap:16px">
+
+    <div style="flex:1 1 220px;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:20px">
+      <div style="font-size:15px;font-weight:700">Repository intelligence</div>
+      <p style="font-size:13px;color:#566070;line-height:1.6">
+        Discover languages, frameworks, dependencies, and application entry points.
+      </p>
+    </div>
+
+    <div style="flex:1 1 220px;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:20px">
+      <div style="font-size:15px;font-weight:700">Self-healing builds</div>
+      <p style="font-size:13px;color:#566070;line-height:1.6">
+        Diagnose Docker build failures and attempt configuration repairs.
+      </p>
+    </div>
+
+    <div style="flex:1 1 220px;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:20px">
+      <div style="font-size:15px;font-weight:700">Runtime verification</div>
+      <p style="font-size:13px;color:#566070;line-height:1.6">
+        Check whether the generated container starts and responds.
+      </p>
+    </div>
+
+  <section class="page" data-page-panel="repository" id="page-repository"><div class="page-heading"><div><h1>Repository analysis</h1><p>Evidence, detected stack and inferred application details</p></div></div><section style="display:flex;flex-wrap:wrap;gap:24px;align-items:stretch">
+<!-- Repo summary -->
+<div style="flex:1 1 440px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<div>
+<div style="font-size:13px;color:#566070">Repository summary</div>
+<h2 style="margin:2px 0 0;font-size:24px;line-height:1.25">example-user/flask-notes</h2>
+<p style="margin:6px 0 0;font-size:14px;color:#566070">No README found, so this summary was built from the code and config files.</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<span style="font-size:13px;font-weight:600;background:#E8EEFD;color:#1B3FB0;padding:5px 12px;border-radius:999px">Python 3.11</span>
+<span style="font-size:13px;font-weight:600;background:#E8EEFD;color:#1B3FB0;padding:5px 12px;border-radius:999px">Flask</span>
+<span style="font-size:13px;font-weight:600;background:#E8EEFD;color:#1B3FB0;padding:5px 12px;border-radius:999px">Web service</span>
+<span style="font-size:13px;font-weight:600;background:#E8EEFD;color:#1B3FB0;padding:5px 12px;border-radius:999px">pip</span>
+<span style="font-size:13px;font-weight:600;background:#FDEEDD;color:#8A3B00;padding:5px 12px;border-radius:999px">No README</span>
+</div>
+<div style="font-size:13px;font-weight:600">Files that revealed the app type</div>
+<pre style="margin:0;background:#0F172A;color:#E2E8F0;border-radius:10px;padding:16px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6;overflow-x:auto">flask-notes/
+├── app.py              creates a Flask app
+├── requirements.txt    lists Flask
+├── src/
+│   └── routes.py       route handlers
+└── tests/
+    └── test_app.py     pytest tests</pre>
+<div style="font-size:13px;color:#566070">Confidence in the detected entry point: <strong style="color:#12161F">80%</strong>. It was inferred from file contents, not confirmed by a README.</div>
+</div>
+<!-- Inferred purpose -->
+<div style="flex:1 1 440px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<div>
+<div style="font-size:13px;color:#566070">What this repository does</div>
+<h2 style="margin:2px 0 0;font-size:20px;line-height:1.3">Inferred purpose</h2>
+</div>
+<p style="margin:0;font-size:15px">A small Flask web app. It starts from <code style="font-family:'JetBrains Mono',monospace;font-size:13px;background:#F1F3F7;padding:1px 6px;border-radius:5px">app.py</code>, defines its routes in <code style="font-family:'JetBrains Mono',monospace;font-size:13px;background:#F1F3F7;padding:1px 6px;border-radius:5px">src/routes.py</code> and includes a test file.</p>
+<div style="font-size:13px;font-weight:600">Problems it solves for its users</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:10px;align-items:flex-start">
+<div style="width:8px;height:8px;border-radius:2px;background:#2F5BEA;margin-top:8px;flex:none"></div>
+<div style="font-size:14px">Gives users a lightweight HTTP interface for working with notes, without a heavy framework.</div>
+</div>
+<div style="display:flex;gap:10px;align-items:flex-start">
+<div style="width:8px;height:8px;border-radius:2px;background:#2F5BEA;margin-top:8px;flex:none"></div>
+<div style="font-size:14px">Includes a test file, so changes can be checked before they are deployed.</div>
+</div>
+<div style="display:flex;gap:10px;align-items:flex-start">
+<div style="width:8px;height:8px;border-radius:2px;background:#2F5BEA;margin-top:8px;flex:none"></div>
+<div style="font-size:14px">Keeps its dependency list short, which makes the container small and quick to build.</div>
+</div>
+</div>
+<div style="height:1px;background:#E3E6EC"></div>
+<div style="font-size:13px;font-weight:600">Problems Gitcontainer solved for this repository</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:10px;align-items:flex-start">
+<svg aria-hidden="true" fill="none" height="18" stroke="#1B3FB0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" style="flex:none;margin-top:3px" viewbox="0 0 24 24" width="18"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<div style="font-size:14px"><strong>No README:</strong> setup was inferred from requirements.txt and app.py.</div>
+</div>
+<div style="display:flex;gap:10px;align-items:flex-start">
+<svg aria-hidden="true" fill="none" height="18" stroke="#1B3FB0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" style="flex:none;margin-top:3px" viewbox="0 0 24 24" width="18"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<div style="font-size:14px"><strong>Unknown Python version:</strong> Python 3.11 was tested and found compatible.</div>
+</div>
+<div style="display:flex;gap:10px;align-items:flex-start">
+<svg aria-hidden="true" fill="none" height="18" stroke="#1B3FB0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" style="flex:none;margin-top:3px" viewbox="0 0 24 24" width="18"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<div style="font-size:14px"><strong>No Dockerfile:</strong> one was generated from the Flask template.</div>
+</div>
+<div style="display:flex;gap:10px;align-items:flex-start">
+<svg aria-hidden="true" fill="none" height="18" stroke="#1B3FB0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" style="flex:none;margin-top:3px" viewbox="0 0 24 24" width="18"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<div style="font-size:14px"><strong>Build error:</strong> a missing system library was fixed by a rule-based patch.</div>
+</div>
+<div style="display:flex;gap:10px;align-items:flex-start">
+<svg aria-hidden="true" fill="none" height="18" stroke="#1B3FB0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" style="flex:none;margin-top:3px" viewbox="0 0 24 24" width="18"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<div style="font-size:14px"><strong>Not just built:</strong> the container started and answered HTTP 200 on port 5000.</div>
+</div>
+</div>
+</div>
+</section><section style="background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<div>
+<h2 style="margin:0;font-size:18px">How the repository was understood without a README</h2>
+<div style="font-size:13px;color:#566070">Each clue is combined with the others. No single file is trusted on its own.</div>
+</div>
+<div style="display:flex;flex-direction:column">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 16px;padding:12px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 200px;min-width:0;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600">requirements.txt</div>
+<div style="flex:0 0 84px"><span style="font-size:12px;font-weight:700;background:#E8EEFD;color:#1B3FB0;padding:3px 10px;border-radius:999px;display:inline-block">Found</span></div>
+<div style="flex:1 1 260px;min-width:0;font-size:14px">Lists Flask. Python dependencies and the framework were identified.</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 16px;padding:12px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 200px;min-width:0;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600">app.py</div>
+<div style="flex:0 0 84px"><span style="font-size:12px;font-weight:700;background:#E8EEFD;color:#1B3FB0;padding:3px 10px;border-radius:999px;display:inline-block">Found</span></div>
+<div style="flex:1 1 260px;min-width:0;font-size:14px">Creates a Flask application. Likely entry point: python app.py.</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 16px;padding:12px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 200px;min-width:0;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600">src/routes.py</div>
+<div style="flex:0 0 84px"><span style="font-size:12px;font-weight:700;background:#E8EEFD;color:#1B3FB0;padding:3px 10px;border-radius:999px;display:inline-block">Found</span></div>
+<div style="flex:1 1 260px;min-width:0;font-size:14px">Defines Flask routes, which points to a web service.</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 16px;padding:12px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 200px;min-width:0;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600">tests/test_app.py</div>
+<div style="flex:0 0 84px"><span style="font-size:12px;font-weight:700;background:#E8EEFD;color:#1B3FB0;padding:3px 10px;border-radius:999px;display:inline-block">Found</span></div>
+<div style="flex:1 1 260px;min-width:0;font-size:14px">pytest tests exist, so a test command is available as a fallback check.</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 16px;padding:12px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 200px;min-width:0;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600">Source code scan</div>
+<div style="flex:0 0 84px"><span style="font-size:12px;font-weight:700;background:#E8EEFD;color:#1B3FB0;padding:3px 10px;border-radius:999px;display:inline-block">Found</span></div>
+<div style="flex:1 1 260px;min-width:0;font-size:14px">SECRET_KEY is read from the environment, so it is listed as a required variable.</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 16px;padding:12px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 200px;min-width:0;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600">.python-version, pyproject.toml</div>
+<div style="flex:0 0 84px"><span style="font-size:12px;font-weight:700;background:#FDEEDD;color:#8A3B00;padding:3px 10px;border-radius:999px;display:inline-block">Missing</span></div>
+<div style="flex:1 1 260px;min-width:0;font-size:14px">No version declared. Python 3.11 was tested as a compatible candidate.</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 16px;padding:12px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 200px;min-width:0;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600">Dockerfile, compose.yaml</div>
+<div style="flex:0 0 84px"><span style="font-size:12px;font-weight:700;background:#FDEEDD;color:#8A3B00;padding:3px 10px;border-radius:999px;display:inline-block">Missing</span></div>
+<div style="flex:1 1 260px;min-width:0;font-size:14px">No existing container setup and no extra services. A new Dockerfile was generated.</div>
+</div>
+</div>
+<div style="font-size:13px;color:#566070">These clues are not always conclusive. app.py could be a Flask server, a command-line script or a module imported by another file, so the entry point is confirmed by actually starting the app.</div>
+</section><section style="display:flex;flex-wrap:wrap;gap:24px;align-items:stretch">
+<div style="flex:1.4 1 520px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:18px">Detected tech specs</h2>
+<div style="display:flex;flex-direction:column">
+<div style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:11px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 150px;font-size:14px;color:#566070">Language</div>
+<div style="flex:1 1 220px;min-width:0">
+<div style="font-size:14px;font-weight:600;font-family:'JetBrains Mono',monospace">Python 3.11</div>
+<div style="font-size:12px;color:#566070">No version file; 3.11 tested compatible</div>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:11px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 150px;font-size:14px;color:#566070">Framework</div>
+<div style="flex:1 1 220px;min-width:0">
+<div style="font-size:14px;font-weight:600;font-family:'JetBrains Mono',monospace">Flask</div>
+<div style="font-size:12px;color:#566070">requirements.txt + app.py</div>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:11px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 150px;font-size:14px;color:#566070">Project type</div>
+<div style="flex:1 1 220px;min-width:0">
+<div style="font-size:14px;font-weight:600;font-family:'JetBrains Mono',monospace">web_service</div>
+<div style="font-size:12px;color:#566070">Framework with a server start</div>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:11px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 150px;font-size:14px;color:#566070">Package manager</div>
+<div style="flex:1 1 220px;min-width:0">
+<div style="font-size:14px;font-weight:600;font-family:'JetBrains Mono',monospace">pip</div>
+<div style="font-size:12px;color:#566070">requirements.txt</div>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:11px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 150px;font-size:14px;color:#566070">Entry point</div>
+<div style="flex:1 1 220px;min-width:0">
+<div style="font-size:14px;font-weight:600;font-family:'JetBrains Mono',monospace">python app.py</div>
+<div style="font-size:12px;color:#566070">app.py creates the Flask app</div>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:11px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 150px;font-size:14px;color:#566070">Port</div>
+<div style="flex:1 1 220px;min-width:0">
+<div style="font-size:14px;font-weight:600;font-family:'JetBrains Mono',monospace">5000</div>
+<div style="font-size:12px;color:#566070">Inferred, not confirmed</div>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:11px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 150px;font-size:14px;color:#566070">Env vars needed</div>
+<div style="flex:1 1 220px;min-width:0">
+<div style="font-size:14px;font-weight:600;font-family:'JetBrains Mono',monospace">SECRET_KEY</div>
+<div style="font-size:12px;color:#566070">Placeholder used for the test only</div>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:11px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 150px;font-size:14px;color:#566070">External services</div>
+<div style="flex:1 1 220px;min-width:0">
+<div style="font-size:14px;font-weight:600;font-family:'JetBrains Mono',monospace">None detected</div>
+<div style="font-size:12px;color:#566070">No database or cache references found</div>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:11px 0;border-top:1px solid #EDEFF3">
+<div style="flex:0 0 150px;font-size:14px;color:#566070">Existing Docker files</div>
+<div style="flex:1 1 220px;min-width:0">
+<div style="font-size:14px;font-weight:600;font-family:'JetBrains Mono',monospace">None</div>
+<div style="font-size:12px;color:#566070">Generated config was used</div>
+</div>
+</div>
+</div>
+</div>
+<div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<div style="background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:18px">Language breakdown</h2>
+<div aria-label="Language breakdown: Python 78 percent, HTML 14 percent, CSS 5 percent, other 3 percent" role="img" style="display:flex;height:22px;border-radius:8px;overflow:hidden">
+<div style="width:78%;background:#12296F"></div>
+<div style="width:14%;background:#2F5BEA"></div>
+<div style="width:5%;background:#8FA8F0"></div>
+<div style="width:3%;background:#C9D3E8"></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 18px">
+<div style="display:flex;align-items:center;gap:6px;font-size:13px"><span style="width:12px;height:12px;border-radius:3px;background:#12296F;display:inline-block"></span>Python <strong>78%</strong></div>
+<div style="display:flex;align-items:center;gap:6px;font-size:13px"><span style="width:12px;height:12px;border-radius:3px;background:#2F5BEA;display:inline-block"></span>HTML <strong>14%</strong></div>
+<div style="display:flex;align-items:center;gap:6px;font-size:13px"><span style="width:12px;height:12px;border-radius:3px;background:#8FA8F0;display:inline-block"></span>CSS <strong>5%</strong></div>
+<div style="display:flex;align-items:center;gap:6px;font-size:13px"><span style="width:12px;height:12px;border-radius:3px;background:#C9D3E8;display:inline-block"></span>Other <strong>3%</strong></div>
+</div>
+</div>
+<div style="background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:18px">Time spent per stage (seconds)</h2>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:10px">
+<div style="flex:0 0 112px;font-size:13px;color:#566070">Clone</div>
+<div style="flex:1 1 auto;min-width:0;height:14px;background:#EDEFF3;border-radius:7px"><div style="height:14px;border-radius:7px;background:#2F5BEA;width:4%"></div></div>
+<div style="flex:0 0 36px;text-align:right;font-size:13px;font-weight:600">3</div>
+</div>
+<div style="display:flex;align-items:center;gap:10px">
+<div style="flex:0 0 112px;font-size:13px;color:#566070">Analyze</div>
+<div style="flex:1 1 auto;min-width:0;height:14px;background:#EDEFF3;border-radius:7px"><div style="height:14px;border-radius:7px;background:#2F5BEA;width:3%"></div></div>
+<div style="flex:0 0 36px;text-align:right;font-size:13px;font-weight:600">2</div>
+</div>
+<div style="display:flex;align-items:center;gap:10px">
+<div style="flex:0 0 112px;font-size:13px;color:#566070">Generate</div>
+<div style="flex:1 1 auto;min-width:0;height:14px;background:#EDEFF3;border-radius:7px"><div style="height:14px;border-radius:7px;background:#2F5BEA;width:2%"></div></div>
+<div style="flex:0 0 36px;text-align:right;font-size:13px;font-weight:600">1</div>
+</div>
+<div style="display:flex;align-items:center;gap:10px">
+<div style="flex:0 0 112px;font-size:13px;color:#566070">Build (2 tries)</div>
+<div style="flex:1 1 auto;min-width:0;height:14px;background:#EDEFF3;border-radius:7px"><div style="height:14px;border-radius:7px;background:#2F5BEA;width:100%"></div></div>
+<div style="flex:0 0 36px;text-align:right;font-size:13px;font-weight:600">74</div>
+</div>
+<div style="display:flex;align-items:center;gap:10px">
+<div style="flex:0 0 112px;font-size:13px;color:#566070">Run and verify</div>
+<div style="flex:1 1 auto;min-width:0;height:14px;background:#EDEFF3;border-radius:7px"><div style="height:14px;border-radius:7px;background:#2F5BEA;width:19%"></div></div>
+<div style="flex:0 0 36px;text-align:right;font-size:13px;font-weight:600">14</div>
+</div>
+</div>
+</div>
+</div>
+</section></section><section class="page" data-page-panel="pipeline" id="page-pipeline"><div class="page-heading"><div><h1>Pipeline</h1><p>Step-by-step execution history for this run</p></div></div><section style="background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:18px">Pipeline run</h2>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<div style="flex:1 1 150px;min-width:0;border:1px solid #E3E6EC;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="width:28px;height:28px;border-radius:50%;background:#2F5BEA;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">1</div>
+<div style="font-size:12px;font-weight:600;color:#1B3FB0">Done</div>
+</div>
+<div style="font-size:14px;font-weight:600">GitHub repository URL</div>
+<div style="font-size:12px;color:#566070">Validated and cloned, 3 s</div>
+</div>
+<div style="flex:1 1 150px;min-width:0;border:1px solid #E3E6EC;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="width:28px;height:28px;border-radius:50%;background:#2F5BEA;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">2</div>
+<div style="font-size:12px;font-weight:600;color:#1B3FB0">Done</div>
+</div>
+<div style="font-size:14px;font-weight:600">Repository analyzer</div>
+<div style="font-size:12px;color:#566070">Files and manifests, 1 s</div>
+</div>
+<div style="flex:1 1 150px;min-width:0;border:1px solid #E3E6EC;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="width:28px;height:28px;border-radius:50%;background:#2F5BEA;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">3</div>
+<div style="font-size:12px;font-weight:600;color:#1B3FB0">Done</div>
+</div>
+<div style="font-size:14px;font-weight:600">Application detection</div>
+<div style="font-size:12px;color:#566070">Flask, entry point, port, 1 s</div>
+</div>
+<div style="flex:1 1 150px;min-width:0;border:1px solid #E3E6EC;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="width:28px;height:28px;border-radius:50%;background:#2F5BEA;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">4</div>
+<div style="font-size:12px;font-weight:600;color:#1B3FB0">Done</div>
+</div>
+<div style="font-size:14px;font-weight:600">Environment generator</div>
+<div style="font-size:12px;color:#566070">Dockerfile created, 1 s</div>
+</div>
+<div style="flex:1 1 150px;min-width:0;border:1px solid #E3E6EC;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="width:28px;height:28px;border-radius:50%;background:#2F5BEA;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">5</div>
+<div style="font-size:12px;font-weight:600;color:#1B3FB0">Done</div>
+</div>
+<div style="font-size:14px;font-weight:600">Isolated Docker build</div>
+<div style="font-size:12px;color:#566070">Build, run and health check, 88 s</div>
+</div>
+<div style="flex:1 1 150px;min-width:0;border:1px solid #E3E6EC;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="width:28px;height:28px;border-radius:50%;background:#2F5BEA;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">6</div>
+<div style="font-size:12px;font-weight:600;color:#1B3FB0">Done</div>
+</div>
+<div style="font-size:14px;font-weight:600">Retry loop</div>
+<div style="font-size:12px;color:#566070">1 repair applied, then rebuilt</div>
+</div>
+<div style="flex:1 1 150px;min-width:0;border:1px solid #E3E6EC;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="width:28px;height:28px;border-radius:50%;background:#2F5BEA;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">7</div>
+<div style="font-size:12px;font-weight:600;color:#1B3FB0">Done</div>
+</div>
+<div style="font-size:14px;font-weight:600">Final result</div>
+<div style="font-size:12px;color:#566070">Report and logs, under 1 s</div>
+</div>
+</div>
+</section></section><section class="page" data-page-panel="verification" id="page-verification"><div class="page-heading"><div><h1>Verification</h1><p>Build, runtime and application-level checks</p></div></div><section style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:18px">Three levels of verification</h2>
+<div style="display:flex;flex-wrap:wrap;gap:24px">
+<div style="flex:1 1 300px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+<div style="font-size:13px;color:#566070">Level 1: Build</div>
+<div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:#E8EEFD;color:#1B3FB0;padding:4px 10px;border-radius:999px">
+<svg aria-hidden="true" fill="none" height="14" stroke="#1B3FB0" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewbox="0 0 24 24" width="14"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Passed</div>
+</div>
+<div style="font-size:18px;font-weight:700">Image created</div>
+<div style="font-size:14px;color:#566070">Built on attempt 2. Attempt 1 failed because of missing libffi headers.</div>
+</div>
+<div style="flex:1 1 300px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+<div style="font-size:13px;color:#566070">Level 2: Runtime</div>
+<div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:#E8EEFD;color:#1B3FB0;padding:4px 10px;border-radius:999px">
+<svg aria-hidden="true" fill="none" height="14" stroke="#1B3FB0" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewbox="0 0 24 24" width="14"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Passed</div>
+</div>
+<div style="font-size:18px;font-weight:700">Container stayed up</div>
+<div style="font-size:14px;color:#566070">Still running after 30 s with no crash or early exit.</div>
+</div>
+<div style="flex:1 1 300px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+<div style="font-size:13px;color:#566070">Level 3: Application</div>
+<div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:#E8EEFD;color:#1B3FB0;padding:4px 10px;border-radius:999px">
+<svg aria-hidden="true" fill="none" height="14" stroke="#1B3FB0" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewbox="0 0 24 24" width="14"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Passed</div>
+</div>
+<div style="font-size:18px;font-weight:700">HTTP 200 OK</div>
+<div style="font-size:14px;color:#566070">GET / on port 5000 answered in 142 ms.</div>
+</div>
+</div>
+<div style="background:#FDEEDD;border:1px solid #F3D3AE;border-radius:12px;padding:14px 18px;font-size:14px;color:#6B2D00">The test value for <code style="font-family:'JetBrains Mono',monospace;font-size:13px">SECRET_KEY</code> was a clearly fake placeholder. Gitcontainer never invents real credentials.</div>
+<div style="background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<div>
+<h3 style="margin:0;font-size:16px">Building is not the same as running</h3>
+<p style="margin:4px 0 0;font-size:14px;color:#566070">A project can pass the first two levels and still fail the third, for example when it needs database credentials, a migration, a secret API key or a background service. Here is a second sample repository.</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+<div style="font-size:15px;font-weight:700;font-family:'JetBrains Mono',monospace">example-user/blog-api</div>
+<span style="font-size:12px;font-weight:700;background:#FDEEDD;color:#8A3B00;padding:4px 12px;border-radius:999px">Outcome: partial</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<div style="flex:1 1 220px;min-width:0;border:1px solid #E3E6EC;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:13px;color:#566070">Level 1: Build</div>
+<div style="display:flex;align-items:center;gap:6px;align-self:flex-start;font-size:13px;font-weight:700;background:#E8EEFD;color:#1B3FB0;padding:4px 10px;border-radius:999px">
+<svg aria-hidden="true" fill="none" height="14" stroke="#1B3FB0" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewbox="0 0 24 24" width="14"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Passed</div>
+<div style="font-size:13px;color:#566070">Image created on the first try.</div>
+</div>
+<div style="flex:1 1 220px;min-width:0;border:1px solid #E3E6EC;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:13px;color:#566070">Level 2: Runtime</div>
+<div style="display:flex;align-items:center;gap:6px;align-self:flex-start;font-size:13px;font-weight:700;background:#E8EEFD;color:#1B3FB0;padding:4px 10px;border-radius:999px">
+<svg aria-hidden="true" fill="none" height="14" stroke="#1B3FB0" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewbox="0 0 24 24" width="14"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Passed</div>
+<div style="font-size:13px;color:#566070">Container started and stayed up.</div>
+</div>
+<div style="flex:1 1 220px;min-width:0;border:1px solid #E3E6EC;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:13px;color:#566070">Level 3: Application</div>
+<div style="display:flex;align-items:center;gap:6px;align-self:flex-start;font-size:13px;font-weight:700;background:#FDEEDD;color:#8A3B00;padding:4px 10px;border-radius:999px">
+<svg aria-hidden="true" fill="none" height="14" stroke="#8A3B00" stroke-linecap="round" stroke-width="3" viewbox="0 0 24 24" width="14"><path d="M6 12h12"></path></svg>Not verified</div>
+<div style="font-size:13px;color:#566070">The app needs PostgreSQL credentials and no real ones were supplied, so it could not be checked.</div>
+</div>
+</div>
+<div style="font-size:13px;color:#566070">Gitcontainer did not invent credentials and did not claim success. It reports a partial result and asks you to supply the missing value.</div>
+</div>
+</section></section><section class="page" data-page-panel="docker" id="page-docker"><div class="page-heading"><div><h1>Docker &amp; repair</h1><p>Generated container configuration and repair attempts</p></div></div><section style="display:flex;flex-wrap:wrap;gap:24px;align-items:stretch">
+<div style="flex:1 1 460px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+<h2 style="margin:0;font-size:18px">Generated Dockerfile</h2>
+<div style="font-size:12px;color:#566070">Template python.flask.v1 + 1 patch</div>
+</div>
+<div style="background:#0F172A;border-radius:10px;padding:14px 0;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7">
+<div style="display:flex;white-space:pre;padding:0 16px;min-height:22px;background:transparent;color:#E2E8F0"><span style="width:18px;flex:none;color:#93C5FD"> </span><span>FROM python:3.11-slim</span></div>
+<div style="display:flex;white-space:pre;padding:0 16px;min-height:22px;background:transparent;color:#E2E8F0"><span style="width:18px;flex:none;color:#93C5FD"> </span><span></span></div>
+<div style="display:flex;white-space:pre;padding:0 16px;min-height:22px;background:#1E3A8A;color:#E2E8F0"><span style="width:18px;flex:none;color:#93C5FD">+</span><span>RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends gcc libffi-dev \</span></div>
+<div style="display:flex;white-space:pre;padding:0 16px;min-height:22px;background:#1E3A8A;color:#E2E8F0"><span style="width:18px;flex:none;color:#93C5FD">+</span><span>    &amp;&amp; rm -rf /var/lib/apt/lists/*</span></div>
+<div style="display:flex;white-space:pre;padding:0 16px;min-height:22px;background:transparent;color:#E2E8F0"><span style="width:18px;flex:none;color:#93C5FD"> </span><span></span></div>
+<div style="display:flex;white-space:pre;padding:0 16px;min-height:22px;background:transparent;color:#E2E8F0"><span style="width:18px;flex:none;color:#93C5FD"> </span><span>WORKDIR /app</span></div>
+<div style="display:flex;white-space:pre;padding:0 16px;min-height:22px;background:transparent;color:#E2E8F0"><span style="width:18px;flex:none;color:#93C5FD"> </span><span>COPY requirements.txt .</span></div>
+<div style="display:flex;white-space:pre;padding:0 16px;min-height:22px;background:transparent;color:#E2E8F0"><span style="width:18px;flex:none;color:#93C5FD"> </span><span>RUN pip install --no-cache-dir -r requirements.txt</span></div>
+<div style="display:flex;white-space:pre;padding:0 16px;min-height:22px;background:transparent;color:#E2E8F0"><span style="width:18px;flex:none;color:#93C5FD"> </span><span>COPY . .</span></div>
+<div style="display:flex;white-space:pre;padding:0 16px;min-height:22px;background:transparent;color:#E2E8F0"><span style="width:18px;flex:none;color:#93C5FD"> </span><span></span></div>
+<div style="display:flex;white-space:pre;padding:0 16px;min-height:22px;background:transparent;color:#E2E8F0"><span style="width:18px;flex:none;color:#93C5FD"> </span><span>RUN useradd -m appuser</span></div>
+<div style="display:flex;white-space:pre;padding:0 16px;min-height:22px;background:transparent;color:#E2E8F0"><span style="width:18px;flex:none;color:#93C5FD"> </span><span>USER appuser</span></div>
+<div style="display:flex;white-space:pre;padding:0 16px;min-height:22px;background:transparent;color:#E2E8F0"><span style="width:18px;flex:none;color:#93C5FD"> </span><span>EXPOSE 5000</span></div>
+<div style="display:flex;white-space:pre;padding:0 16px;min-height:22px;background:transparent;color:#E2E8F0"><span style="width:18px;flex:none;color:#93C5FD"> </span><span>CMD ["python", "app.py"]</span></div>
+</div>
+<div style="font-size:13px;color:#566070">Lines marked + were added by repair attempt 1. Everything else came from the template.</div>
+<div style="height:1px;background:#E3E6EC"></div>
+<div style="font-size:13px;font-weight:600">Checks run on this candidate Dockerfile</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;gap:8px;align-items:flex-start">
+<svg aria-hidden="true" fill="none" height="18" stroke="#1B3FB0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" style="flex:none;margin-top:3px" viewbox="0 0 24 24" width="18"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<div style="font-size:14px">Python 3.11 is compatible with the listed dependencies.</div>
+</div>
+<div style="display:flex;gap:8px;align-items:flex-start">
+<svg aria-hidden="true" fill="none" height="18" stroke="#1B3FB0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" style="flex:none;margin-top:3px" viewbox="0 0 24 24" width="18"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<div style="font-size:14px">app.py is the correct entry point: the app started from it.</div>
+</div>
+<div style="display:flex;gap:8px;align-items:flex-start">
+<svg aria-hidden="true" fill="none" height="18" stroke="#1B3FB0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" style="flex:none;margin-top:3px" viewbox="0 0 24 24" width="18"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<div style="font-size:14px">The app binds to 0.0.0.0 on port 5000, so it is reachable from outside the container.</div>
+</div>
+</div>
+</div>
+<div style="flex:1 1 460px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:18px">Repair log</h2>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="border:1px solid #F3D3AE;background:#FFF8F0;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><strong style="font-size:15px">Attempt 1: build failed</strong><span style="font-size:12px;font-weight:600;color:#8A3B00">38 s</span></div>
+<div style="font-size:13px;color:#566070">Error category: <strong style="color:#12161F">missing_system_package</strong></div>
+<pre style="margin:0;background:#FFFFFF;border:1px solid #F3D3AE;border-radius:8px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B2D00;white-space:pre-wrap;overflow-x:auto">fatal error: ffi.h: No such file or directory
+(while building a Python wheel)</pre>
+<div style="font-size:13px">Fix chosen by a <strong>rule</strong>, so no AI call was needed: install gcc and libffi-dev.</div>
+<div style="font-size:12px;color:#566070">Patch validator: allowed (only the Dockerfile changed, 2 lines added).</div>
+</div>
+<div style="border:1px solid #C5D2F8;background:#F3F6FE;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><strong style="font-size:15px">Attempt 2: build succeeded</strong><span style="font-size:12px;font-weight:600;color:#1B3FB0">36 s</span></div>
+<div style="font-size:13px;color:#566070">Container started and passed the health check.</div>
+</div>
+</div>
+<div style="font-size:13px;color:#566070">Retry limit: 3. Loop detection and the patch allow-list stay on during every attempt.</div>
+</div>
+</section></section><section class="page" data-page-panel="benchmarks" id="page-benchmarks"><div class="page-heading"><div><h1>Benchmarks</h1><p>Evaluation metrics and comparative results</p></div></div><section style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px">
+<h2 style="margin:0;font-size:22px">Benchmark results</h2>
+<div style="font-size:13px;font-weight:600;color:#8A3B00;background:#FDEEDD;padding:5px 12px;border-radius:999px">Illustrative numbers. Replace with your real benchmark.</div>
+</div>
+<p style="margin:0;font-size:14px;color:#566070">Measured on repositories that were not used while building the system, so the numbers show how it behaves on unfamiliar code.</p>
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<div style="flex:1 1 200px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:18px 20px;box-sizing:border-box">
+<div style="font-size:13px;color:#566070">Build success</div>
+<div style="font-size:32px;font-weight:700;line-height:1.2">87%</div>
+<div style="font-size:12px;color:#566070">with AI repair</div>
+</div>
+<div style="flex:1 1 200px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:18px 20px;box-sizing:border-box">
+<div style="font-size:13px;color:#566070">Application success</div>
+<div style="font-size:32px;font-weight:700;line-height:1.2">61%</div>
+<div style="font-size:12px;color:#566070">health check passed</div>
+</div>
+<div style="flex:1 1 200px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:18px 20px;box-sizing:border-box">
+<div style="font-size:13px;color:#566070">Avg rebuild attempts</div>
+<div style="font-size:32px;font-weight:700;line-height:1.2">1.1</div>
+<div style="font-size:12px;color:#566070">failed repos count as 3</div>
+</div>
+<div style="flex:1 1 200px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:18px 20px;box-sizing:border-box">
+<div style="font-size:13px;color:#566070">Needs human input</div>
+<div style="font-size:32px;font-weight:700;line-height:1.2">17%</div>
+<div style="font-size:12px;color:#566070">reported as partial</div>
+</div>
+<div style="flex:1 1 200px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:18px 20px;box-sizing:border-box">
+<div style="font-size:13px;color:#566070">Median time to success</div>
+<div style="font-size:32px;font-weight:700;line-height:1.2">96 s</div>
+<div style="font-size:12px;color:#566070">clone to verified</div>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:stretch">
+<!-- Rules vs AI -->
+<div style="flex:1 1 460px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<div>
+<h2 style="margin:0;font-size:18px">Success rate: rules only vs AI repair</h2>
+<div style="font-size:13px;color:#566070">Share of 100 benchmark repositories reaching each level</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#7B89A3;display:inline-block"></span>Rules only</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#2F5BEA;display:inline-block"></span>With AI repair</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:14px;font-weight:600">Build</div>
+<div style="display:flex;align-items:center;gap:10px">
+<div style="flex:1 1 auto;min-width:0;height:16px;background:#EDEFF3;border-radius:8px"><div style="height:16px;border-radius:8px;background:#7B89A3;width:68%"></div></div>
+<div style="flex:0 0 44px;text-align:right;font-size:13px;font-weight:600">68%</div>
+</div>
+<div style="display:flex;align-items:center;gap:10px">
+<div style="flex:1 1 auto;min-width:0;height:16px;background:#EDEFF3;border-radius:8px"><div style="height:16px;border-radius:8px;background:#2F5BEA;width:87%"></div></div>
+<div style="flex:0 0 44px;text-align:right;font-size:13px;font-weight:600">87%</div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:14px;font-weight:600">Runtime</div>
+<div style="display:flex;align-items:center;gap:10px">
+<div style="flex:1 1 auto;min-width:0;height:16px;background:#EDEFF3;border-radius:8px"><div style="height:16px;border-radius:8px;background:#7B89A3;width:59%"></div></div>
+<div style="flex:0 0 44px;text-align:right;font-size:13px;font-weight:600">59%</div>
+</div>
+<div style="display:flex;align-items:center;gap:10px">
+<div style="flex:1 1 auto;min-width:0;height:16px;background:#EDEFF3;border-radius:8px"><div style="height:16px;border-radius:8px;background:#2F5BEA;width:78%"></div></div>
+<div style="flex:0 0 44px;text-align:right;font-size:13px;font-weight:600">78%</div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:14px;font-weight:600">Application</div>
+<div style="display:flex;align-items:center;gap:10px">
+<div style="flex:1 1 auto;min-width:0;height:16px;background:#EDEFF3;border-radius:8px"><div style="height:16px;border-radius:8px;background:#7B89A3;width:44%"></div></div>
+<div style="flex:0 0 44px;text-align:right;font-size:13px;font-weight:600">44%</div>
+</div>
+<div style="display:flex;align-items:center;gap:10px">
+<div style="flex:1 1 auto;min-width:0;height:16px;background:#EDEFF3;border-radius:8px"><div style="height:16px;border-radius:8px;background:#2F5BEA;width:61%"></div></div>
+<div style="flex:0 0 44px;text-align:right;font-size:13px;font-weight:600">61%</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Attempts -->
+<div style="flex:1 1 460px;min-width:0;background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<div>
+<h2 style="margin:0;font-size:18px">Rebuild attempts needed</h2>
+<div style="font-size:13px;color:#566070">Number of repositories per attempt count</div>
+</div>
+<div style="display:flex;align-items:flex-end;gap:14px;height:230px;padding-top:10px;border-bottom:1px solid #B9C0CE">
+<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px">
+<div style="font-size:13px;font-weight:700">41</div>
+<div style="width:100%;max-width:64px;border-radius:8px 8px 0 0;background:#2F5BEA;height:131px"></div>
+</div>
+<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px">
+<div style="font-size:13px;font-weight:700">28</div>
+<div style="width:100%;max-width:64px;border-radius:8px 8px 0 0;background:#2F5BEA;height:90px"></div>
+</div>
+<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px">
+<div style="font-size:13px;font-weight:700">11</div>
+<div style="width:100%;max-width:64px;border-radius:8px 8px 0 0;background:#2F5BEA;height:35px"></div>
+</div>
+<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px">
+<div style="font-size:13px;font-weight:700">7</div>
+<div style="width:100%;max-width:64px;border-radius:8px 8px 0 0;background:#2F5BEA;height:22px"></div>
+</div>
+<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px">
+<div style="font-size:13px;font-weight:700">13</div>
+<div style="width:100%;max-width:64px;border-radius:8px 8px 0 0;background:#C2570C;height:42px"></div>
+</div>
+</div>
+<div style="display:flex;gap:14px">
+<div style="flex:1 1 0;min-width:0;text-align:center;font-size:13px;color:#566070">0 (first try)</div>
+<div style="flex:1 1 0;min-width:0;text-align:center;font-size:13px;color:#566070">1 rebuild</div>
+<div style="flex:1 1 0;min-width:0;text-align:center;font-size:13px;color:#566070">2 rebuilds</div>
+<div style="flex:1 1 0;min-width:0;text-align:center;font-size:13px;color:#566070">3 rebuilds</div>
+<div style="flex:1 1 0;min-width:0;text-align:center;font-size:13px;color:#566070">Failed</div>
+</div>
+</div>
+</div>
+<!-- Outcomes -->
+<div style="background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<div>
+<h2 style="margin:0;font-size:18px">Final outcomes</h2>
+<div style="font-size:13px;color:#566070">Every repository ends in exactly one outcome, with the reason recorded in its report</div>
+</div>
+<div aria-label="Outcomes: success 61, partial 17, not runnable 9, failed 13 out of 100 repositories" role="img" style="display:flex;height:34px;border-radius:10px;overflow:hidden">
+<div style="width:61%;background:#12296F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">61</div>
+<div style="width:17%;background:#5B7FEA;color:#0B1330;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">17</div>
+<div style="width:9%;background:#C9D3E8;color:#0B1330;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">9</div>
+<div style="width:13%;background:#C2570C;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">13</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<div style="flex:1 1 220px;min-width:0;display:flex;gap:10px;align-items:flex-start">
+<span style="width:14px;height:14px;border-radius:4px;background:#12296F;display:inline-block;flex:none;margin-top:3px"></span>
+<div><div style="font-size:14px;font-weight:600">Success</div><div style="font-size:13px;color:#566070">All three levels passed.</div></div>
+</div>
+<div style="flex:1 1 220px;min-width:0;display:flex;gap:10px;align-items:flex-start">
+<span style="width:14px;height:14px;border-radius:4px;background:#5B7FEA;display:inline-block;flex:none;margin-top:3px"></span>
+<div><div style="font-size:14px;font-weight:600">Partial</div><div style="font-size:13px;color:#566070">Started, but needs a database or secret to verify.</div></div>
+</div>
+<div style="flex:1 1 220px;min-width:0;display:flex;gap:10px;align-items:flex-start">
+<span style="width:14px;height:14px;border-radius:4px;background:#C9D3E8;display:inline-block;flex:none;margin-top:3px"></span>
+<div><div style="font-size:14px;font-weight:600">Not runnable</div><div style="font-size:13px;color:#566070">Libraries or not enough information.</div></div>
+</div>
+<div style="flex:1 1 220px;min-width:0;display:flex;gap:10px;align-items:flex-start">
+<span style="width:14px;height:14px;border-radius:4px;background:#C2570C;display:inline-block;flex:none;margin-top:3px"></span>
+<div><div style="font-size:14px;font-weight:600">Failed</div><div style="font-size:13px;color:#566070">Build or runtime failed after retries.</div></div>
+</div>
+</div>
+</div>
+</section></section><section class="page" data-page-panel="security" id="page-security"><div class="page-heading"><div><h1>Sandbox &amp; security</h1><p>Isolation settings used during execution</p></div></div><section style="background:#FFFFFF;border:1px solid #E3E6EC;border-radius:14px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:18px">Sandbox used for this run</h2>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<span style="font-size:13px;font-weight:600;background:#F1F3F7;color:#12161F;padding:7px 14px;border-radius:999px">Disposable container</span>
+<span style="font-size:13px;font-weight:600;background:#F1F3F7;color:#12161F;padding:7px 14px;border-radius:999px">Non-root user</span>
+<span style="font-size:13px;font-weight:600;background:#F1F3F7;color:#12161F;padding:7px 14px;border-radius:999px">No Docker socket mounted</span>
+<span style="font-size:13px;font-weight:600;background:#F1F3F7;color:#12161F;padding:7px 14px;border-radius:999px">1 CPU, 512 MB RAM</span>
+<span style="font-size:13px;font-weight:600;background:#F1F3F7;color:#12161F;padding:7px 14px;border-radius:999px">Restricted network</span>
+<span style="font-size:13px;font-weight:600;background:#F1F3F7;color:#12161F;padding:7px 14px;border-radius:999px">300 s timeout</span>
+<span style="font-size:13px;font-weight:600;background:#F1F3F7;color:#12161F;padding:7px 14px;border-radius:999px">No host secrets passed in</span>
+<span style="font-size:13px;font-weight:600;background:#F1F3F7;color:#12161F;padding:7px 14px;border-radius:999px">No privileged capabilities</span>
+</div>
+<div style="font-size:13px;color:#566070">A plain Docker container is not a full security boundary against hostile code. See the security notes for what a stronger runtime would add.</div>
+</section></section><footer style="font-size:12px;color:#566070;margin-top:8px">This is a design mockup. All repository details, timings and benchmark figures are sample data. Real values come from the job report described in the schema document.</footer></div></main></div><script>
+(function(){
+  const buttons=[...document.querySelectorAll('.nav-item')];
+  const pages=[...document.querySelectorAll('[data-page-panel]')];
+  const sidebar=document.getElementById('sidebar');
+  function showPage(name){
+    pages.forEach(p=>p.classList.toggle('active',p.dataset.pagePanel===name));
+    buttons.forEach(b=>{
+      const active=b.dataset.page===name;
+      b.classList.toggle('active',active);
+      b.setAttribute('aria-current',active?'page':'false');
+    });
+    sidebar.classList.remove('open');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+  document.getElementById('menu-toggle').addEventListener('click',()=>sidebar.classList.toggle('open'));
+})();
+</script></body>
+</html>
