@@ -13,7 +13,13 @@ from autodock.docker_runner import run as docker_run
 from autodock.llm import LLM
 from autodock.models import RepoProfile
 from autodock.web import _build_llm
+import socket
 
+from autodock.runtime import (
+    start_container,
+    stop_container,
+    remove_container,
+)
 
 # ---------------------------------------------------------
 # Configuration
@@ -22,11 +28,7 @@ from autodock.web import _build_llm
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_ROOT = PROJECT_ROOT / "output" / "analysis"
 
-st.set_page_config(
-    page_title="Gitcontainer | Docker Image Builder",
-    page_icon="🐳",
-    layout="wide",
-)
+
 
 st.title("🐳 Docker Image Builder")
 st.caption(
@@ -726,6 +728,8 @@ if st.button(
     st.info(
         f"Build artifacts saved in: {build_dir}"
     )
+
+
 
 
 # ---------------------------------------------------------

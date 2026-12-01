@@ -14,11 +14,7 @@ from autodock.profile_validator import validate_profile
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_ROOT = PROJECT_ROOT / "output" / "analysis"
 
-st.set_page_config(
-    page_title="Gitcontainer | Repository Analysis",
-    page_icon="🔍",
-    layout="wide",
-)
+
 
 st.title("Repository Analysis")
 st.caption("Analyze a repository and discover its deployment requirements.")

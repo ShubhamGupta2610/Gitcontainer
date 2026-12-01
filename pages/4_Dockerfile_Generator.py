@@ -10,11 +10,7 @@ from autodock.web import _build_llm
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_ROOT = PROJECT_ROOT / "output" / "analysis"
 
-st.set_page_config(
-    page_title="Gitcontainer | Dockerfile Generator",
-    page_icon="🐳",
-    layout="wide",
-)
+
 
 st.title("Dockerfile Generator")
 st.caption(

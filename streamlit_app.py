@@ -1,22 +1,48 @@
-"""Streamlit Cloud entry point.
 
-Wrapped in a try/except so that if anything fails at import or run time, the
-actual traceback is rendered in the browser instead of Streamlit Cloud's opaque
-"Oh no. Error running app." screen. This lets the error be diagnosed without
-access to the hosting dashboard's logs.
-"""
-import traceback
 
 import streamlit as st
 
-try:
-    from autodock.web import render
+st.set_page_config(
+    page_title="Gitcontainer",
+    page_icon="🐳",
+    layout="wide",
+)
 
-    render()
-except Exception:  # noqa: BLE001 - we want to surface *any* startup failure
-    st.error(
-        "Auto-Dock It failed to start. The full traceback is below — "
-        "please copy it so the issue can be fixed."
-    )
-    st.code(traceback.format_exc(), language="text")
-    st.stop()
+pages = {
+    "Gitcontainer Workflow": [
+        st.Page(
+            "pages/1_Gitcontainer_Dashboard.py",
+            title="Gitcontainer Dashboard",
+            icon="🏠",
+            default=True,
+        ),
+        st.Page(
+            "pages/2_Repository_Analysis.py",
+            title="Repository Analysis",
+            icon="🔍",
+        ),
+        st.Page(
+            "pages/3_Dependency_Testing.py",
+            title="Dependency Testing",
+            icon="🧪",
+        ),
+        st.Page(
+            "pages/4_Dockerfile_Generator.py",
+            title="Dockerfile Generator",
+            icon="📄",
+        ),
+        st.Page(
+            "pages/5_Docker_Image_Builder.py",
+            title="Docker Image Builder",
+            icon="🐳",
+        ),
+        st.Page(
+            "pages/6_Container_Runtime_Verification.py",
+            title="Container Runtime Verification",
+            icon="🚀",
+        ),
+    ],
+}
+
+navigation = st.navigation(pages)
+navigation.run()

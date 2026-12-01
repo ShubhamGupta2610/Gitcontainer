@@ -7,13 +7,6 @@ from typing import Any
 
 import streamlit as st
 
-# Gitcontainer workspace overview. Streamlit owns page navigation.
-st.set_page_config(
-    page_title="Gitcontainer | Overview",
-    page_icon="🐳",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ANALYSIS_ROOT = PROJECT_ROOT / "output" / "analysis"

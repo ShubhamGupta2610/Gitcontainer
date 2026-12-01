@@ -11,11 +11,6 @@ from autodock.dependency_tester import test_dependencies
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_ROOT = PROJECT_ROOT / "output" / "analysis"
 
-st.set_page_config(
-    page_title="Gitcontainer | Dependency Testing",
-    page_icon="🧪",
-    layout="wide",
-)
 
 st.title("Dependency Testing")
 st.caption(
